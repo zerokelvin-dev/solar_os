@@ -506,6 +506,10 @@ void test_mixed_batch(Instance &me, Instance &peer, Instance &stranger)
 int main()
 {
     RNS::loglevel(RNS::LOG_NONE);
+    /* Path requests carry the transport identity (RNS 1.6), and Transport
+     * is never started here, so give it one. */
+    RNS::Identity transport_identity;
+    RNS::Transport::identity(transport_identity);
     Instance &me = make_instance(0U, 11U);
     Instance &peer = make_instance(1U, 12U);
     Instance &stranger = make_instance(2U, 13U);
