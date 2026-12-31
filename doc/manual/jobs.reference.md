@@ -324,6 +324,21 @@ independent reconnect and channel membership state. Configure profiles with
 Use `irc status` for each connection and `job stop irc-sync` to stop all IRC
 connections. Chat and retained messages remain available. See [Native IRC](messaging.irc.md).
 
+## sc2-sync
+
+Connects the first enabled SC2 messaging instance to its relay. Add an instance with
+`messages add sc2`, enable it with `messages connect NAME`, then start the job:
+
+```text
+job start sc2-sync
+job status sc2-sync
+job stop sc2-sync
+```
+
+The job accepts no arguments. Use `sc2 relay` for the connection status. See
+[Messaging](messaging.md) for relay addresses, admission, and reconnect
+behavior.
+
 ## gateway-sync
 
 Background synchronizer for the gateway messaging provider. Start and stop it
@@ -785,6 +800,23 @@ check for `--disable-live555` and use FFplay or a compatible VLC build.
 
 The stream is unauthenticated and unencrypted; use it only on a trusted LAN
 or protected network path.
+
+## model-upload
+
+Programs a model bundle into a slot on an external vision processor. The
+`model upload` command starts this job for you.
+
+```text
+job start model-upload <processor> <source> <bundle.json> <slot> [--replace]
+job status model-upload
+job stop model-upload
+```
+
+`<bundle.json>` must be an absolute path and `<slot>` a positive number.
+`job status` reports the stage, transferred bytes, and any error. The job uses
+the camera source exclusively and stops by itself when the upload finishes.
+Stopping it early cancels the upload. See [Himax models](himax-models.md) for
+bundles, slots, and recovery.
 
 ## displayd
 

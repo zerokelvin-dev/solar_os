@@ -410,16 +410,19 @@ def derive_job_pages(
     source: Path,
     pages: list[dict[str, object]],
     known_packages: set[str],
+    conditions: dict[str, str],
 ) -> list[dict[str, object]]:
     path = source / "jobs.reference.md"
     page = next(item for item in pages if item["id"] == "jobs.reference")
     markdown = str(page["markdown"])
     derived: list[dict[str, object]] = []
+    documented: set[str] = set()
     for match in re.finditer(r"^## ([a-z0-9-]+)\s*$", markdown, re.MULTILINE):
         name = match.group(1)
         content = markdown_section(markdown, name)
         if content is None:
             continue
+        documented.add(name)
         package = "job_" + name.replace("-", "_")
         packages_any = [package] if package in known_packages else []
         summary = first_paragraph(content) or f"Run the {name} background job"
@@ -438,6 +441,13 @@ def derive_job_pages(
                 source_path=path,
                 source_href=f"jobs.reference.md#{topic_slug(name)}",
             )
+        )
+    # The page also covers jobs from installable modules, so a documented job
+    # does not have to be in the firmware registry.
+    missing = sorted(set(conditions) - documented)
+    if missing:
+        raise ValueError(
+            f"jobs.reference.md omits registered jobs: {', '.join(missing)}"
         )
     return derived
 
@@ -719,6 +729,11 @@ def load_pages(source: Path, packages_path: Path) -> list[dict[str, object]]:
         "registered_apps[]",
         r'APP_(?:FILE_)?ENTRY\("([a-z0-9-]+)"\s*,',
     )
+    job_conditions = registry_conditions(
+        repository / "src/jobs/solar_os_job_registry.c",
+        "registered_jobs[]",
+        r'\{"([a-z0-9-]+)"\s*,',
+    )
 
     pages: list[dict[str, object]] = []
     seen_ids: set[str] = set()
@@ -809,7 +824,9 @@ def load_pages(source: Path, packages_path: Path) -> list[dict[str, object]]:
             application_conditions,
         )
     )
-    pages.extend(derive_job_pages(source, pages, known_packages))
+    pages.extend(
+        derive_job_pages(source, pages, known_packages, job_conditions)
+    )
 
     seen_names: dict[str, str] = {}
     reviewed_collisions: set[tuple[str, str]] = set()

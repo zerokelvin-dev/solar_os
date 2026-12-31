@@ -357,6 +357,24 @@ class ManualReleaseLimitTest(unittest.TestCase):
             REPOSITORY / "packages/solar_os_packages.toml",
         )
 
+    def test_registered_job_without_a_reference_is_rejected(self):
+        source = REPOSITORY / "doc/manual"
+        page = {
+            "id": "jobs.reference",
+            "markdown": "## documented\n\nA job.\n\n## from-a-module\n\nA job.\n",
+        }
+        derived = generate_manual.derive_job_pages(
+            source, [page], set(), {"documented": ""}
+        )
+        self.assertEqual(
+            [item["id"] for item in derived],
+            ["job.documented", "job.from-a-module"],
+        )
+        with self.assertRaisesRegex(ValueError, "omits registered jobs: missing"):
+            generate_manual.derive_job_pages(
+                source, [page], set(), {"documented": "", "missing": ""}
+            )
+
     def test_release_page_at_limit_is_accepted(self):
         page = {
             "id": "at-limit",
