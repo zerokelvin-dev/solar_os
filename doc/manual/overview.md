@@ -14,6 +14,8 @@ the shell to manage files and hardware, open apps, run background jobs, or
 write Python and Lua programs. A board can have its own screen and keyboard,
 or you can use it through a serial or network terminal.
 
+The [glossary](glossary.md) defines the terms used here and in the source.
+
 ## How the parts fit together
 
 | Layer | Role | Example |

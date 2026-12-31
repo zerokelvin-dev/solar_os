@@ -5,6 +5,7 @@ This is the canonical documentation used by GitHub, the generated solar-os.eu we
 ## Getting started
 
 - [Browsing and refreshing documentation](help.md) — Browse the manual and refresh its signed Markdown pages
+- [Glossary](glossary.md) — Definitions, naming rules, and code types for SolarOS terms
 - [Navigation and keys](navigation.md) — Learn common shortcuts and built-in controls on compact targets
 - [SolarOS overview](overview.md) — Understand boards, drivers, services, displays, apps, jobs, and parameters
 - [SolarOS scripting conventions](script.conventions.md) — Write cooperative Python and Lua programs against SolarOS services
